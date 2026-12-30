@@ -1,0 +1,21 @@
+ENTWURF, vor dem Start fachlich prüfen lassen.
+
+## Verantwortlich
+Verantwortlich für die Stempelkarte ist der jeweilige Laden. Die Technik betreibt in seinem Auftrag: AUSFÜLLEN (Name, Anschrift, E-Mail).
+
+## Welche Daten gespeichert werden
+Zu Ihrer Karte speichern wir eine zufällige Kennung, einen kurzen Code, die Zahl der Stempel und den Zeitpunkt jedes Stempels und jeder Einlösung. Namen, E-Mail-Adresse oder Telefonnummer fragen wir nicht ab.
+
+Zu Zugängen des Personals speichern wir Benutzername, verschlüsselt abgelegtes Passwort und die ausgeführten Vorgänge.
+
+## Cookies
+Ein Cookie merkt sich auf Ihrem Gerät, welche Karte Ihnen gehört (bis zu 400 Tage). Beim Personal hält ein weiteres Cookie die Anmeldung aufrecht. Beide sind für die Funktion nötig. Es gibt keine Werbung, keine Analyse und keine Inhalte von Drittanbietern.
+
+## Schutz vor Missbrauch
+Ihre IP-Adresse halten wir beim Anlegen einer Karte und bei Anmeldungen kurzzeitig im Arbeitsspeicher, um massenhafte Zugriffe zu bremsen. Der Hoster verarbeitet sie zusätzlich in seinen Protokollen: AUSFÜLLEN (Hoster, Datenbankanbieter, Speicherort, Dauer).
+
+## Speicherdauer
+Sie können Ihre Karte jederzeit selbst auf der Kartenseite löschen. Karten ohne Stempel oder Einlösung in den letzten 24 Monaten löschen wir automatisch. Vorgänge bleiben danach ohne Bezug zur Karte für die Statistik erhalten.
+
+## Rechtsgrundlage und Ihre Rechte
+AUSFÜLLEN: Rechtsgrundlage fachlich bestätigen lassen. Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Datenschutzaufsicht.

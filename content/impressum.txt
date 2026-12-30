@@ -1,0 +1,8 @@
+AUSFÜLLEN: Vor- und Nachname oder Firma
+AUSFÜLLEN: Straße und Hausnummer
+AUSFÜLLEN: Postleitzahl und Ort
+
+E-Mail: AUSFÜLLEN
+Telefon: AUSFÜLLEN
+
+Umsatzsteuer-ID (falls vorhanden): AUSFÜLLEN

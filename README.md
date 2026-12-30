@@ -1,1 +1,40 @@
-# stempelkarte
+# Digitale Stempelkarte (Pilot)
+
+Web-App für Treuekarten: Kunden holen sich ihre Karte per QR-Code, das Personal stempelt mit der Handykamera. Node.js 22 und PostgreSQL.
+
+| Adresse | Für wen |
+|---|---|
+| `/n/<laden>` | Neue Karte holen (steht auf dem Aufsteller) |
+| `/k/<kennung>` | Karte des Kunden |
+| `/scan` | Scanner für Personal und Inhaber |
+| `/laden` | Gestaltung, Personal, Zahlen, Aufsteller |
+| `/admin` | Betreiber: Läden anlegen und sperren |
+
+## Lokal starten
+1. `npm ci`, dann `cp .env.example .env` und `DATABASE_URL` eintragen
+2. `npm run admin -- meinname` zeigt einmalig das Betreiber-Passwort
+3. `npm run dev`, dann http://localhost:3000
+
+Die Tabellen entstehen beim Start von selbst.
+
+## Online stellen
+1. PostgreSQL-Datenbank mit EU-Standort anlegen. Bei Supabase die Verbindung über den Session-Pooler nehmen, das CA-Zertifikat herunterladen, zum Projekt legen und `DATABASE_CA_FILE` setzen.
+2. Hoster wählen, der ein Dockerfile dauerhaft ausführt (nur **eine** Instanz, die Zugriffsbremse liegt im Arbeitsspeicher).
+3. `BASE_URL` (https, eigene Domain), `DATABASE_URL` und `TRUST_PROXY=1` setzen. `BASE_URL` steckt in jedem gedruckten QR-Code, also vor dem ersten Aufsteller endgültig festlegen.
+4. `content/impressum.txt` und `content/datenschutz.txt` ausfüllen und prüfen lassen.
+5. Betreiber anlegen: `npm run admin -- meinname`, lokal mit der echten `DATABASE_URL` in `.env`.
+6. Tägliche Datensicherung der Datenbank einschalten.
+
+`/health` eignet sich für die Überwachung.
+
+## Regeln
+- 1 bis 5 Stempel je Scan, danach Sperrzeit (Standard 3 Minuten, je Laden einstellbar)
+- Überzählige Stempel zählen für die nächste Karte
+- Rückgängig: nur der letzte Vorgang, innerhalb von 10 Minuten
+- Karten ohne Vorgang in 24 Monaten werden gelöscht
+
+## Tests
+`TEST_DATABASE_URL=postgres://... npm test`. Die Datenbank muss leer sein und wird danach geleert.
+
+## Vorführ-Demo
+`demo/index.html` ist die klickbare Demo fürs Verkaufsgespräch, ohne Server und mit simuliertem Scan.
