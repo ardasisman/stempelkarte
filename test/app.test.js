@@ -135,6 +135,22 @@ test('Betreiber wird nur beim ersten Mal angelegt', async () => {
   await ensureAdmin('Erster', 'erstes-passwort');
   assert.ok(await signIn('erster', 'erstes-passwort'));
 });
+test('Einmal-Link setzt das Betreiber-Passwort genau einmal', async () => {
+  const { createHash } = await import('node:crypto'), hash = t => createHash('sha256').update(t).digest('hex');
+  delete process.env.SETUP_LINK;
+  assert.equal((await app.request('/einrichten/geheim')).status, 404);
+  process.env.SETUP_LINK = `${hash('geheim')}:${Date.now() - 1}`;
+  assert.equal((await app.request('/einrichten/geheim')).status, 404, 'abgelaufen');
+  process.env.SETUP_LINK = `${hash('geheim')}:${Date.now() + 60000}`;
+  assert.equal((await app.request('/einrichten/falsch')).status, 404);
+  assert.equal((await app.request('/einrichten/geheim')).status, 200);
+  const pw = 'ganz-neues-passwort';
+  assert.equal((await form('/einrichten/geheim', { password: pw, again: 'anders-anders' })).status, 400);
+  const r = await Promise.all([1, 2, 3].map(() => form('/einrichten/geheim', { password: pw, again: pw })));
+  assert.deepEqual(r.map(x => x.status).sort(), [303, 404, 404]);
+  assert.equal((await app.request('/einrichten/geheim')).status, 404);
+  assert.equal((await app.request('/admin', { headers: { cookie: await signIn('erster', pw) } })).status, 200);
+});
 test('Anmeldung wird nach 10 Fehlversuchen gebremst', async () => {
   let r; for (let i = 0; i < 11; i++) r = await form('/login', { login: 'niemand', password: 'falsch' });
   assert.equal(r.status, 429);

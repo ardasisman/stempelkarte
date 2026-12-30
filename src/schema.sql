@@ -91,3 +91,10 @@ alter table cards enable row level security;
 alter table events enable row level security;
 alter table images enable row level security;
 alter table messages enable row level security;
+
+-- Verbrauchte Einmal-Links zum Festlegen des Betreiber-Passworts
+create table if not exists setup_used (
+  token_hash text primary key,
+  used_at timestamptz not null default now()
+);
+alter table setup_used enable row level security;

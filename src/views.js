@@ -109,6 +109,11 @@ export const loginPage = m => page('Anmelden', html`<main class="narrow"><h1>Anm
 <label>Passwort<input name="password" type="password" autocomplete="current-password" required></label>
 <button class="big">Anmelden</button></form>${legal}</main>`);
 
+export const setupPage = m => page('Passwort festlegen', html`<main class="narrow"><h1>Passwort festlegen</h1><p>Für den Betreiber-Zugang. Dieser Link funktioniert nur einmal.</p>${notice(m)}<form method="post">
+<label>Neues Passwort (mindestens 10 Zeichen)<input name="password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required></label>
+<label>Passwort wiederholen<input name="again" type="password" minlength="10" maxlength="200" autocomplete="new-password" required></label>
+<button class="big">Speichern und anmelden</button></form></main>`);
+
 export const scanPage = (shop, user) => page('Scanner', html`<main class="narrow" id="scan" data-prize="${shop.prize}">
 <section id="find"><div class="cam"><video playsinline muted></video><button id="start" class="big">Kamera starten</button></div>
 <p id="hint" role="status">Kundenkarte in den Rahmen halten.</p>

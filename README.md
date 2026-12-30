@@ -19,7 +19,7 @@ Web-App für Treuekarten: Kunden holen sich ihre Karte per QR-Code, das Personal
 Die Tabellen entstehen beim Start von selbst.
 
 ## Online stellen mit Render
-`render.yaml` beschreibt App und Datenbank in Frankfurt, zunächst mit Gratis-Tarifen zum Testen. Der Betreiber heißt `betreiber`, sein Passwort steht im Render-Dashboard bei der App unter „Environment“ als `ADMIN_PASSWORD`. Nach der ersten Anmeldung unter „Konto“ ändern. Mit eigener Domain zusätzlich `BASE_URL` setzen.
+`render.yaml` beschreibt App und Datenbank in Frankfurt, zunächst mit Gratis-Tarifen zum Testen. Der Betreiber heißt `betreiber`, sein Passwort steht im Render-Dashboard bei der App unter „Environment“ als `ADMIN_PASSWORD`. Nach der ersten Anmeldung unter „Konto“ ändern. Ohne Zugang zum Dashboard: `SETUP_LINK` auf `<sha256 eines Zufallstokens>:<Ablauf in Millisekunden>` setzen, dann lässt sich das Passwort einmalig unter `/einrichten/<token>` festlegen. Mit eigener Domain zusätzlich `BASE_URL` setzen.
 
 ## Online stellen bei anderen Hostern
 1. PostgreSQL-Datenbank mit EU-Standort anlegen. Bei Supabase die Verbindung über den Session-Pooler nehmen, das CA-Zertifikat herunterladen, zum Projekt legen und `DATABASE_CA_FILE` setzen.

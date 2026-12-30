@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { one, pool } from './db.js';
+import { one, pool, tx } from './db.js';
 
 const kdf = promisify(scrypt);
 const OPT = { N: 16384, r: 8, p: 5 };
@@ -38,6 +38,25 @@ export async function ensureAdmin(name, pw) {
   if (!name || !pw || await one(`select 1 from users where role = 'super'`)) return;
   await pool.query(`insert into users (login, password, role) values ($1, $2, 'super') on conflict do nothing`, [name.toLowerCase(), await hashPassword(pw)]);
   console.log(`Betreiber-Zugang „${name}“ angelegt.`);
+}
+
+// Einmal-Link für den Betreiber: SETUP_LINK = "<sha256 des Tokens>:<Ablauf in Millisekunden>"
+export async function setupValid(token) {
+  const [hash, until] = (process.env.SETUP_LINK ?? '').split(':');
+  return /^[0-9a-f]{64}$/.test(hash) && Date.now() < +until && timingSafeEqual(Buffer.from(sha(token), 'hex'), Buffer.from(hash, 'hex'))
+    && !(await one('select 1 from setup_used where token_hash = $1', [hash]));
+}
+export async function setupPassword(token, pw) {
+  if (!(await setupValid(token))) return null;
+  const h = await hashPassword(pw);
+  return tx(async q => {
+    // Der Eintrag gelingt nur einmal, auch bei gleichzeitigen Aufrufen
+    if (!(await q.query('insert into setup_used (token_hash) values ($1) on conflict do nothing', [sha(token)])).rowCount) return null;
+    const { rows: [u] } = await q.query(`update users set password = $1 where id = (select id from users where role = 'super' and active order by created_at limit 1) returning id, login`, [h]);
+    if (!u) throw new Error('Kein Betreiber vorhanden');
+    await q.query('delete from sessions where user_id = $1', [u.id]);
+    return u.login;
+  });
 }
 
 // Zähler im Speicher: reicht für einen Server. Bei mehreren Instanzen in die Datenbank verlegen.

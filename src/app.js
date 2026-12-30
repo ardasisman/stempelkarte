@@ -3,7 +3,7 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { checkPassword, hashPassword, limited, login, logout, secret, sessionUser } from './auth.js';
+import { checkPassword, hashPassword, limited, login, logout, secret, sessionUser, setupPassword, setupValid } from './auth.js';
 import { many, one, pool, tx } from './db.js';
 import { icon } from './icon.js';
 import { createCard, findCard, redeem, Refused, stamp, undo, undoable } from './stamps.js';
@@ -177,6 +177,20 @@ app.post('/login', async c => {
   if (!r) return c.html(v.loginPage({ text: 'Benutzername oder Passwort stimmt nicht.', bad: true }), 401);
   setCookie(c, 'sitzung', r.token, cookie(r.maxAge));
   return c.redirect(home(r.user), 303);
+});
+const LINK_DEAD = 'Dieser Link ist abgelaufen oder wurde schon benutzt.';
+app.get('/einrichten/:token', async c => (await setupValid(c.req.param('token'))) ? c.html(v.setupPage()) : c.html(v.plain('Link ungültig', LINK_DEAD), 404));
+app.post('/einrichten/:token', async c => {
+  if (limited('setup:' + ip(c), 20, 15)) throw new Refused('Zu viele Versuche. Bitte in 15 Minuten noch einmal.', 429);
+  const token = c.req.param('token'), b = await c.req.parseBody();
+  if (!(await setupValid(token))) throw new Refused(LINK_DEAD, 404);
+  if (!goodPw(b.password)) return c.html(v.setupPage({ text: 'Bitte mindestens 10 Zeichen verwenden.', bad: true }), 400);
+  if (b.password !== b.again) return c.html(v.setupPage({ text: 'Die beiden Passwörter sind nicht gleich.', bad: true }), 400);
+  const name = await setupPassword(token, b.password);
+  if (!name) throw new Refused(LINK_DEAD, 404);
+  const r = await login(name, b.password);
+  setCookie(c, 'sitzung', r.token, cookie(r.maxAge));
+  return c.redirect('/admin', 303);
 });
 app.post('/logout', async c => {
   const t = getCookie(c, 'sitzung');
