@@ -127,6 +127,14 @@ test('Sperren wirkt sofort, Karte lässt sich löschen', async () => {
   await form(`/laden/personal/${u.id}/sperren`, {}, A);
   assert.equal((await api('karte', { code: 'x' }, staff)).status, 401);
 });
+test('Betreiber wird nur beim ersten Mal angelegt', async () => {
+  const { ensureAdmin } = await import('../src/auth.js');
+  await ensureAdmin('zweiter', 'zweites-passwort');
+  assert.equal(await one(`select 1 from users where login = 'zweiter'`), undefined);
+  await pool.query(`delete from users where role = 'super'`);
+  await ensureAdmin('Erster', 'erstes-passwort');
+  assert.ok(await signIn('erster', 'erstes-passwort'));
+});
 test('Anmeldung wird nach 10 Fehlversuchen gebremst', async () => {
   let r; for (let i = 0; i < 11; i++) r = await form('/login', { login: 'niemand', password: 'falsch' });
   assert.equal(r.status, 429);

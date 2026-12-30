@@ -18,7 +18,10 @@ Web-App für Treuekarten: Kunden holen sich ihre Karte per QR-Code, das Personal
 
 Die Tabellen entstehen beim Start von selbst.
 
-## Online stellen
+## Online stellen mit Render
+`render.yaml` beschreibt App und Datenbank in Frankfurt, zunächst mit Gratis-Tarifen zum Testen. Der Betreiber heißt `betreiber`, sein Passwort steht im Render-Dashboard bei der App unter „Environment“ als `ADMIN_PASSWORD`. Nach der ersten Anmeldung unter „Konto“ ändern. Mit eigener Domain zusätzlich `BASE_URL` setzen.
+
+## Online stellen bei anderen Hostern
 1. PostgreSQL-Datenbank mit EU-Standort anlegen. Bei Supabase die Verbindung über den Session-Pooler nehmen, das CA-Zertifikat herunterladen, zum Projekt legen und `DATABASE_CA_FILE` setzen.
 2. Hoster wählen, der ein Dockerfile dauerhaft ausführt (nur **eine** Instanz, die Zugriffsbremse liegt im Arbeitsspeicher).
 3. `BASE_URL` (https, eigene Domain), `DATABASE_URL` und `TRUST_PROXY=1` setzen. `BASE_URL` steckt in jedem gedruckten QR-Code, also vor dem ersten Aufsteller endgültig festlegen.

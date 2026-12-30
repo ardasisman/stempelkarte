@@ -33,6 +33,13 @@ export const sessionUser = token => token
   : null;
 export const logout = token => pool.query('delete from sessions where token_hash = $1', [sha(token)]);
 
+// Erster Start ohne Konsole: legt den Betreiber an, solange es keinen gibt. Ändert nie ein bestehendes Passwort.
+export async function ensureAdmin(name, pw) {
+  if (!name || !pw || await one(`select 1 from users where role = 'super'`)) return;
+  await pool.query(`insert into users (login, password, role) values ($1, $2, 'super') on conflict do nothing`, [name.toLowerCase(), await hashPassword(pw)]);
+  console.log(`Betreiber-Zugang „${name}“ angelegt.`);
+}
+
 // Zähler im Speicher: reicht für einen Server. Bei mehreren Instanzen in die Datenbank verlegen.
 const hits = new Map();
 export function limited(key, max, minutes) {

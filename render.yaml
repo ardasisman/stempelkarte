@@ -1,0 +1,27 @@
+# Einrichtung bei Render: App und Datenbank in Frankfurt.
+# Teststand mit Gratis-Tarifen. Vor dem ersten echten Laden bei beiden "plan" auf einen
+# bezahlten Tarif umstellen: Gratis schläft die App ein und die Datenbank läuft nach 30 Tagen ab.
+services:
+  - type: web
+    name: stempelkarte
+    runtime: docker
+    region: frankfurt
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stempelkarte-db
+          property: connectionString
+      - key: TRUST_PROXY
+        value: render
+      - key: ADMIN_LOGIN
+        value: betreiber
+      - key: ADMIN_PASSWORD
+        generateValue: true
+databases:
+  - name: stempelkarte-db
+    region: frankfurt
+    plan: free
+    ipAllowList: [] # kein Zugriff von außen

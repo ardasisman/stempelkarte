@@ -9,7 +9,7 @@ import { icon } from './icon.js';
 import { createCard, findCard, redeem, Refused, stamp, undo, undoable } from './stamps.js';
 import * as v from './views.js';
 
-export const BASE = (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+export const BASE = (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const ORIGIN = new URL(BASE).origin, SECURE = BASE.startsWith('https:');
 const cookie = maxAge => ({ path: '/', httpOnly: true, sameSite: 'Lax', secure: SECURE, maxAge });
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -42,9 +42,13 @@ app.onError((e, c) => {
 });
 app.notFound(c => c.html(v.plain('Nicht gefunden', 'Diese Seite gibt es nicht.'), 404));
 
-const ip = c => process.env.TRUST_PROXY === '1'
-  ? c.req.header('x-forwarded-for')?.split(',').at(-1).trim() ?? '?'
-  : (c.env?.incoming ? getConnInfo(c).remote.address : '?');
+// 1 = letzter Eintrag, den der eigene Proxy anhängt. render = erster Eintrag, dort steht laut Render der Client.
+// Der erste Eintrag könnte gefälscht sein, deshalb zählt die Anmeldung zusätzlich je Benutzername.
+const ip = c => {
+  const proxy = process.env.TRUST_PROXY, list = c.req.header('x-forwarded-for')?.split(',').map(x => x.trim());
+  if (proxy === '1' || proxy === 'render') return list?.at(proxy === '1' ? -1 : 0) ?? '?';
+  return c.env?.incoming ? getConnInfo(c).remote.address : '?';
+};
 const str = (b, k, max = 200) => (typeof b[k] === 'string' ? b[k].trim() : '').slice(0, max);
 const isDup = e => e.code === '23505';
 
@@ -166,7 +170,7 @@ app.get('/', async c => {
 app.get('/login', c => c.html(v.loginPage()));
 app.post('/login', async c => {
   const b = await c.req.parseBody(), name = str(b, 'login', 40).toLowerCase(), pw = typeof b.password === 'string' ? b.password.slice(0, 200) : '';
-  if (limited('login:' + ip(c), 60, 15) || limited(`login:${ip(c)}:${name}`, 10, 15))
+  if (limited('login:' + ip(c), 60, 15) || limited(`login:${ip(c)}:${name}`, 10, 15) || limited('konto:' + name, 100, 15))
     return c.html(v.loginPage({ text: 'Zu viele Versuche. Bitte in 15 Minuten noch einmal.', bad: true }), 429);
   const r = await login(name, pw);
   if (!r) return c.html(v.loginPage({ text: 'Benutzername oder Passwort stimmt nicht.', bad: true }), 401);
