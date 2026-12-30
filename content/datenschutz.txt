@@ -4,15 +4,19 @@ ENTWURF, vor dem Start fachlich prüfen lassen.
 Verantwortlich für die Stempelkarte ist der jeweilige Laden. Die Technik betreibt in seinem Auftrag: AUSFÜLLEN (Name, Anschrift, E-Mail).
 
 ## Welche Daten gespeichert werden
-Zu Ihrer Karte speichern wir eine zufällige Kennung, einen kurzen Code, die Zahl der Stempel und den Zeitpunkt jedes Stempels und jeder Einlösung. Namen, E-Mail-Adresse oder Telefonnummer fragen wir nicht ab.
+Zu Ihrer Karte speichern wir eine zufällige Kennung, einen kurzen Code, die Zahl der Stempel und den Zeitpunkt jedes Stempels und jeder Einlösung. E-Mail-Adresse oder Telefonnummer fragen wir nicht ab.
+
+Manche Läden fragen zusätzlich nach Vorname oder Geburtstag (Tag und Monat). Beides ist freiwillig. Das Personal sieht den Vornamen beim Scannen und an Ihrem Geburtstag einen Hinweis.
+
+Schicken Sie dem Laden über „Ihre Meinung“ eine Nachricht, speichern wir den Text und den Zeitpunkt ohne Bezug zu Ihrer Karte. Nachrichten löschen wir nach 12 Monaten.
 
 Zu Zugängen des Personals speichern wir Benutzername, verschlüsselt abgelegtes Passwort und die ausgeführten Vorgänge.
 
 ## Cookies
-Ein Cookie merkt sich auf Ihrem Gerät, welche Karte Ihnen gehört (bis zu 400 Tage). Beim Personal hält ein weiteres Cookie die Anmeldung aufrecht. Beide sind für die Funktion nötig. Es gibt keine Werbung, keine Analyse und keine Inhalte von Drittanbietern.
+Ein Cookie merkt sich auf Ihrem Gerät, welche Karte Ihnen gehört (bis zu 400 Tage). Beim Personal hält ein weiteres Cookie die Anmeldung aufrecht. Beide sind für die Funktion nötig. Es gibt keine Werbung, keine Analyse und keine Inhalte von Drittanbietern. Ein begonnenes Sudoku merkt sich nur Ihr eigener Browser. Der Knopf „Instagram“ ist ein einfacher Link: Erst wenn Sie ihn antippen, werden Daten an Instagram übertragen.
 
 ## Schutz vor Missbrauch
-Ihre IP-Adresse halten wir beim Anlegen einer Karte und bei Anmeldungen kurzzeitig im Arbeitsspeicher, um massenhafte Zugriffe zu bremsen. Der Hoster verarbeitet sie zusätzlich in seinen Protokollen: AUSFÜLLEN (Hoster, Datenbankanbieter, Speicherort, Dauer).
+Ihre IP-Adresse halten wir beim Anlegen einer Karte, bei Nachrichten und bei Anmeldungen kurzzeitig im Arbeitsspeicher, um massenhafte Zugriffe zu bremsen. Der Hoster verarbeitet sie zusätzlich in seinen Protokollen: AUSFÜLLEN (Hoster, Datenbankanbieter, Speicherort, Dauer).
 
 ## Speicherdauer
 Sie können Ihre Karte jederzeit selbst auf der Kartenseite löschen. Karten ohne Stempel oder Einlösung in den letzten 24 Monaten löschen wir automatisch. Vorgänge bleiben danach ohne Bezug zur Karte für die Statistik erhalten.

@@ -34,6 +34,7 @@ export const migrate = () => tx(async c => {
 
 export async function cleanup() {
   await pool.query('delete from sessions where expires_at < now()');
+  await pool.query(`delete from messages where created_at < now() - interval '12 months'`);
   await pool.query(`delete from cards c where c.created_at < now() - interval '24 months'
     and not exists (select 1 from events e where e.card_id = c.id and e.created_at > now() - interval '24 months')`);
 }

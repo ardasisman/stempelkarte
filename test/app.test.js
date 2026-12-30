@@ -15,7 +15,8 @@ const form = (path, data = {}, cookie = '', h = H) => app.request(path, { method
 const api = async (path, data, cookie) => { const r = await app.request('/api/' + path, { method: 'POST', headers: { ...H, cookie, 'content-type': 'application/json' }, body: JSON.stringify(data) }); return { status: r.status, ...(await r.json()) }; };
 const cookieOf = r => r.headers.get('set-cookie').split(';')[0];
 const signIn = async (login, password) => cookieOf(await form('/login', { login, password }));
-const newCard = async slug => { const r = await form('/n/' + slug); return one('select * from cards where token = $1', [r.headers.get('location').split('/').at(-1)]); };
+const newCard = async slug => { const r = await form('/n/' + slug); return one('select * from cards where token = $1', [r.headers.get('location').split('/').at(-1).split('?')[0]]); };
+const page = (x = {}) => ({ name: 'Neu', prize: 'X', kind: 'eis', color: '#112233', font: 'retro', goal: '8', cooldown: '0', logo: 'keep', photo: 'keep', menu_label: 'Karte', show_game: '1', show_box: '1', ask_name: '1', ...x });
 let root, A, B, staff;
 
 before(async () => {
@@ -76,15 +77,40 @@ test('Rollen, Herkunft und Eingaben werden geprüft', async () => {
   assert.equal((await form('/logout', {}, A, {})).status, 403);
   const k = await newCard('cafe-muessig');
   for (const amount of [0, 6, -1, 1.5, '1']) assert.equal((await api('stempeln', { id: k.id, amount, request: randomUUID() }, staff)).status, 400);
-  const ok = { name: 'Neu', prize: 'X', kind: 'eis', color: '#112233', goal: '8', cooldown: '0', logo: '' };
-  assert.match((await form('/laden', ok, B)).headers.get('location'), /saved/);
-  for (const bad of [{ color: 'red;x' }, { goal: '7' }, { kind: 'constructor' }, { logo: 'data:image/svg+xml;base64,AA' }, { cooldown: '-1' }])
-    assert.match((await form('/laden', { ...ok, ...bad }, B)).headers.get('location'), /invalid/);
+  const ok = page();
+  assert.match((await form('/laden/gestalten', ok, B)).headers.get('location'), /saved/);
+  for (const bad of [{ color: 'red;x' }, { goal: '7' }, { kind: 'constructor' }, { logo: 'data:image/svg+xml;base64,AA' }, { cooldown: '-1' }, { font: 'x;}' }, { instagram: 'a/b' }, { photo: 'data:image/png;base64,' + Buffer.from('<svg onload=x>').toString('base64') }])
+    assert.match((await form('/laden/gestalten', { ...ok, ...bad }, B)).headers.get('location'), /invalid/);
 });
 test('Namen werden maskiert', async () => {
-  await form('/laden', { name: '<script>x</script>', prize: '"><img>', kind: 'eis', color: '#112233', goal: '8', cooldown: '0', logo: '' }, B);
-  const t = await (await app.request('/n/baecker-b')).text();
-  assert.ok(!t.includes('<script>x') && !t.includes('<img>') && t.includes('&lt;script&gt;x'));
+  await form('/laden/gestalten', page({ name: '<script>x</script>', prize: '"><img>', m0: '<script>x', m1: '<script>x', m2: '', m3: '', wifi_name: '<script>x' }), B);
+  for (const p of ['', '/karte', '/angebot', '/wlan', '/meinung']) {
+    const t = await (await app.request('/n/baecker-b' + p)).text();
+    assert.ok(!t.includes('<script>x') && !t.includes('<img>') && t.includes('&lt;script&gt;x'), p);
+  }
+});
+test('Ladenseite: Bilder, Knöpfe, Angaben und Nachrichten', async () => {
+  const jpg = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(20)]);
+  const get = async p => (await app.request('/n/baecker-b' + p));
+  await form('/laden/gestalten', page({ photo: 'data:image/jpeg;base64,' + jpg.toString('base64'), ask_bday: '1' }), B);
+  const src = (await (await get('')).text()).match(/\/bild\/baecker-b\/photo\?v=\d+/)[0], r = await app.request(src);
+  assert.equal(r.headers.get('content-type'), 'image/jpeg'); assert.deepEqual(Buffer.from(await r.arrayBuffer()), jpg);
+  assert.equal((await get('/angebot')).status, 404); assert.equal((await get('/wlan')).status, 404);
+  assert.equal((await form('/n/baecker-b', { month: '2', day: '30' })).status, 400);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', month: 'numeric', day: 'numeric' }).formatToParts().map(x => [x.type, x.value]));
+  const j = await form('/n/baecker-b', { name: 'Mia', month: p.month, day: p.day });
+  const token = j.headers.get('location').match(/k\/([\w-]+)/)[1], seen = await api('karte', { code: '/k/' + token }, B);
+  assert.match(seen.html, /Karte von Mia/); assert.match(seen.html, /Hat heute Geburtstag/);
+  assert.match(await (await app.request('/n/baecker-b', { headers: { cookie: cookieOf(j) } })).text(), /0 von 8 Stempeln/);
+  await form('/laden/gestalten', page({ photo: '', ask_name: '' }), B);
+  const k = await form('/n/baecker-b', { name: 'Geheim', month: '1', day: '1' });
+  const c = await one('select * from cards where token = $1', [k.headers.get('location').match(/k\/([\w-]+)/)[1]]);
+  assert.deepEqual([c.first_name, c.bday_month], ['', null], 'Nicht abgefragte Angaben werden nicht gespeichert');
+  assert.equal((await app.request(src)).status, 404);
+  assert.match((await form('/n/baecker-b/meinung', { body: 'Mehr Kuchen!' })).headers.get('location'), /danke/);
+  const m = await one('select * from messages');
+  await form(`/laden/meinung/${m.id}/loeschen`, {}, A); assert.ok(await one('select 1 from messages'), 'Fremder Laden darf nicht löschen');
+  await form(`/laden/meinung/${m.id}/loeschen`, {}, B); assert.equal(await one('select 1 from messages'), undefined);
 });
 test('Sperren wirkt sofort, Karte lässt sich löschen', async () => {
   const k = await newCard('cafe-muessig');

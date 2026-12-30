@@ -20,3 +20,5 @@ async function refresh() {
 last = live.firstElementChild.outerHTML;
 setInterval(refresh, 3000);
 document.addEventListener('visibilitychange', refresh);
+// Aufbau-Animation nur beim ersten Öffnen
+if (location.search) history.replaceState(null, '', location.pathname);

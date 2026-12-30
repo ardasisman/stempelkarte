@@ -4,10 +4,11 @@ Web-App für Treuekarten: Kunden holen sich ihre Karte per QR-Code, das Personal
 
 | Adresse | Für wen |
 |---|---|
-| `/n/<laden>` | Neue Karte holen (steht auf dem Aufsteller) |
+| `/n/<laden>` | Ladenseite mit Karte, Preisliste, WLAN, Sudoku und Meinung (steht auf dem Aufsteller) |
 | `/k/<kennung>` | Karte des Kunden |
 | `/scan` | Scanner für Personal und Inhaber |
-| `/laden` | Gestaltung, Personal, Zahlen, Aufsteller |
+| `/laden` | Zahlen, Personal, Meinungen, Aufsteller |
+| `/laden/gestalten` | Ladenseite und Karte bearbeiten |
 | `/admin` | Betreiber: Läden anlegen und sperren |
 
 ## Lokal starten
@@ -31,10 +32,12 @@ Die Tabellen entstehen beim Start von selbst.
 - 1 bis 5 Stempel je Scan, danach Sperrzeit (Standard 3 Minuten, je Laden einstellbar)
 - Überzählige Stempel zählen für die nächste Karte
 - Rückgängig: nur der letzte Vorgang, innerhalb von 10 Minuten
-- Karten ohne Vorgang in 24 Monaten werden gelöscht
+- Karten ohne Vorgang in 24 Monaten und Nachrichten nach 12 Monaten werden gelöscht
+- Vorname und Geburtstag sind freiwillig und je Laden abschaltbar
 
 ## Tests
 `TEST_DATABASE_URL=postgres://... npm test`. Die Datenbank muss leer sein und wird danach geleert.
 
 ## Vorführ-Demo
 `demo/index.html` ist die klickbare Demo fürs Verkaufsgespräch, ohne Server und mit simuliertem Scan.
+`demo/ladenseite.html` zeigt die ganze Ladenseite mit allen Knöpfen, frei anpassbar.

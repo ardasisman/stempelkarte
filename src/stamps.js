@@ -7,11 +7,11 @@ export class Refused extends Error {
 }
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // ohne I, L, O, 0, 1
-export async function createCard(shopId) {
+export async function createCard(shopId, { name = '', month = null, day = null } = {}) {
   for (let i = 0; i < 5; i++) {
     const code = Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join('');
-    const c = await one(`insert into cards (shop_id, token, code) values ($1, $2, $3)
-      on conflict do nothing returning *`, [shopId, secret(), code]);
+    const c = await one(`insert into cards (shop_id, token, code, first_name, bday_month, bday_day) values ($1, $2, $3, $4, $5, $6)
+      on conflict do nothing returning *`, [shopId, secret(), code, name, month, day]);
     if (c) return c;
   }
   throw new Error('Kein freier Kartencode');
