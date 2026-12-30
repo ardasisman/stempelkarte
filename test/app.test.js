@@ -135,6 +135,15 @@ test('Betreiber wird nur beim ersten Mal angelegt', async () => {
   await ensureAdmin('Erster', 'erstes-passwort');
   assert.ok(await signIn('erster', 'erstes-passwort'));
 });
+test('Übersicht zeigt die letzten 7 Tage, Personal hat eine eigene Seite', async () => {
+  const get = async (p, cookie) => { const r = await app.request(p, { headers: { cookie } }); return [r.status, await r.text()]; };
+  const [, t] = await get('/laden', A), n = [...t.matchAll(/<li class="(?:max)?"><span>(\d+)<\/span><i/g)].map(x => +x[1]);
+  const { sum } = await one(`select coalesce(sum(delta), 0)::int as sum from events e join shops s on s.id = e.shop_id join users u on u.shop_id = s.id and u.role = 'owner'
+    where u.login = 'anna' and e.type = 'stamp' and undone_at is null`);
+  assert.equal(n.length, 7); assert.equal(n[6], sum); assert.ok(sum > 0);
+  assert.match((await get('/laden/personal', A))[1], /kasse/);
+  assert.doesNotMatch((await get('/laden/personal', B))[1], /kasse/);
+});
 test('Einmal-Link setzt das Betreiber-Passwort genau einmal', async () => {
   const { createHash } = await import('node:crypto'), hash = t => createHash('sha256').update(t).digest('hex');
   delete process.env.SETUP_LINK;

@@ -7,7 +7,8 @@ Web-App für Treuekarten: Kunden holen sich ihre Karte per QR-Code, das Personal
 | `/n/<laden>` | Ladenseite mit Karte, Preisliste, WLAN, Sudoku und Meinung (steht auf dem Aufsteller) |
 | `/k/<kennung>` | Karte des Kunden |
 | `/scan` | Scanner für Personal und Inhaber |
-| `/laden` | Zahlen, Personal, Meinungen, Aufsteller |
+| `/laden` | Übersicht: Zahlen, Meinungen, letzte Vorgänge, Aufsteller |
+| `/laden/personal` | Zugänge für das Personal |
 | `/laden/gestalten` | Ladenseite und Karte bearbeiten |
 | `/admin` | Betreiber: Läden anlegen und sperren |
 

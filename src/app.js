@@ -263,18 +263,21 @@ app.post('/api/rueckgaengig', team, async c => {
 // Ladenverwaltung
 app.get('/laden', owner, async c => {
   const shop = c.get('shop'), a = [shop.id];
-  const [stats, staff, log, messages] = await Promise.all([
+  const [stats, week, log, messages] = await Promise.all([
     one(`select (select count(*) from cards where shop_id = $1)::int as cards,
-      (select coalesce(sum(delta), 0) from events where shop_id = $1 and type = 'stamp' and undone_at is null and created_at > now() - interval '30 days')::int as stamps,
+      (select count(*) from users where shop_id = $1 and role = 'staff' and active)::int as staff,
       (select count(*) from events where shop_id = $1 and type = 'redeem' and undone_at is null and created_at > now() - interval '30 days')::int as redeemed,
       (select count(*) from (select card_id from events where shop_id = $1 and card_id is not null and type = 'stamp' and undone_at is null
         group by card_id having count(distinct (created_at at time zone 'Europe/Berlin')::date) > 1) x)::int as regulars`, a),
-    many(`select id, login, active from users where shop_id = $1 and role = 'staff' order by login`, a),
+    many(`select extract(isodow from d)::int as day, coalesce(sum(e.delta), 0)::int as n
+      from generate_series((now() at time zone 'Europe/Berlin')::date - 6, (now() at time zone 'Europe/Berlin')::date, interval '1 day') d
+      left join events e on e.shop_id = $1 and e.type = 'stamp' and e.undone_at is null and (e.created_at at time zone 'Europe/Berlin')::date = d::date
+      group by d order by d`, a),
     many(`select e.*, u.login, k.code from events e left join users u on u.id = e.user_id left join cards k on k.id = e.card_id
       where e.shop_id = $1 order by e.id desc limit 15`, a),
     many('select id, body, created_at from messages where shop_id = $1 order by id desc limit 50', a),
   ]);
-  return c.html(v.shopPage({ shop, user: c.get('user'), m: msg(c), stats, staff, log, messages }));
+  return c.html(v.shopPage({ shop, user: c.get('user'), m: msg(c), stats, week, log, messages }));
 });
 app.post('/laden/meinung/:id{\\d{1,18}}/loeschen', owner, async c => {
   await pool.query('delete from messages where id = $1 and shop_id = $2', [c.req.param('id'), c.get('shop').id]);
@@ -318,16 +321,18 @@ app.get('/laden/aushang', owner, async c => {
   const shop = c.get('shop');
   return c.html(v.posterPage(shop, await v.qrSvg(`${BASE}/n/${shop.slug}`)));
 });
+app.get('/laden/personal', owner, async c => c.html(v.staffPage({ shop: c.get('shop'), user: c.get('user'), m: msg(c),
+  staff: await many(`select id, login, active from users where shop_id = $1 and role = 'staff' order by login`, [c.get('shop').id]) })));
 app.post('/laden/personal', owner, async c => {
   const b = await c.req.parseBody(), name = str(b, 'login', 41).toLowerCase(), shopId = c.get('shop').id;
-  if (!LOGIN.test(name) || !goodPw(b.password)) return c.redirect('/laden?m=invalid', 303);
+  if (!LOGIN.test(name) || !goodPw(b.password)) return c.redirect('/laden/personal?m=invalid', 303);
   const old = await one('select id, shop_id, role from users where login = $1', [name]);
-  if (old && (old.shop_id !== shopId || old.role !== 'staff')) return c.redirect('/laden?m=taken', 303);
+  if (old && (old.shop_id !== shopId || old.role !== 'staff')) return c.redirect('/laden/personal?m=taken', 303);
   if (old) await setPassword(old.id, b.password);
   else try {
     await pool.query(`insert into users (shop_id, login, password, role) values ($1, $2, $3, 'staff')`, [shopId, name, await hashPassword(b.password)]);
-  } catch (e) { if (isDup(e)) return c.redirect('/laden?m=taken', 303); throw e; }
-  return c.redirect('/laden?m=staff', 303);
+  } catch (e) { if (isDup(e)) return c.redirect('/laden/personal?m=taken', 303); throw e; }
+  return c.redirect('/laden/personal?m=staff', 303);
 });
 app.post('/laden/personal/:id/:what{sperren|freigeben}', owner, async c => {
   ids(c.req.param('id'));
@@ -336,7 +341,7 @@ app.post('/laden/personal/:id/:what{sperren|freigeben}', owner, async c => {
     const r = await q.query(`update users set active = $3 where id = $1 and shop_id = $2 and role = 'staff'`, [c.req.param('id'), c.get('shop').id, on]);
     if (r.rowCount && !on) await q.query('delete from sessions where user_id = $1', [c.req.param('id')]);
   });
-  return c.redirect('/laden?m=staff', 303);
+  return c.redirect('/laden/personal?m=staff', 303);
 });
 
 // Betreiber
