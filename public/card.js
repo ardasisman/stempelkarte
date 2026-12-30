@@ -14,6 +14,7 @@ async function refresh() {
     if (next.outerHTML === last) return;
     last = next.outerHTML;
     if (+next.dataset.stamps > before) on.forEach((e, i) => i >= before && e.classList.add('new'));
+    document.querySelector('.build')?.classList.remove('build'); // sonst baut sich die Karte bei jedem Stempel neu auf
     live.replaceChildren(next);
   } catch { /* offline: nächster Versuch folgt */ } finally { busy = false; }
 }
