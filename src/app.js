@@ -42,11 +42,12 @@ app.onError((e, c) => {
 });
 app.notFound(c => c.html(v.plain('Nicht gefunden', 'Diese Seite gibt es nicht.'), 404));
 
-// 1 = letzter Eintrag, den der eigene Proxy anhängt. render = erster Eintrag, dort steht laut Render der Client.
-// Der erste Eintrag könnte gefälscht sein, deshalb zählt die Anmeldung zusätzlich je Benutzername.
+// 1 = letzter Eintrag in X-Forwarded-For, den der eigene Proxy anhängt.
+// render = Angabe von Cloudflare. Render übernimmt fremde Einträge in X-Forwarded-For, der erste ist also fälschbar.
 const ip = c => {
-  const proxy = process.env.TRUST_PROXY, list = c.req.header('x-forwarded-for')?.split(',').map(x => x.trim());
-  if (proxy === '1' || proxy === 'render') return list?.at(proxy === '1' ? -1 : 0) ?? '?';
+  const proxy = process.env.TRUST_PROXY;
+  if (proxy === 'render') return c.req.header('cf-connecting-ip') ?? '?';
+  if (proxy === '1') return c.req.header('x-forwarded-for')?.split(',').at(-1).trim() ?? '?';
   return c.env?.incoming ? getConnInfo(c).remote.address : '?';
 };
 const str = (b, k, max = 200) => (typeof b[k] === 'string' ? b[k].trim() : '').slice(0, max);
